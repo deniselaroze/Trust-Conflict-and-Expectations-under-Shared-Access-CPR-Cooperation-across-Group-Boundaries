@@ -19,9 +19,9 @@ source("00_data_management.R")  # raw oTree exports -> analysis data files
 source("00_setup.R")            # packages, settings, helpers; loads the analysis data
 source("01_descriptives.R")   # Table 1; Tables SM.D.1-SM.D.3
 source("02_regressions.R")    # Table 2; Tables SM.D.4, SM.E.1
-source("03_sem.R")            # Tables 3, 4; Tables SM.D.5, SM.E.2, SM.E.3; Figure SM.E.1
-source("04_robustness.R")     # Tables SM.E.4-SM.E.7; Figures SM.E.2-SM.E.3 (observed compliance over 3 rounds; tobit)
-source("05_identity_vs_learning.R")  # Supplementary Material F: Tables SM.F.1-SM.F.2 (optional extra tables J1-J5)
+source("03_sem.R")            # Tables 3, 4; Tables SM.D.5, SM.E.2; Figure SM.E.1
+source("04_robustness.R")     # Tables SM.E.3-SM.E.6; Figures SM.E.2-SM.E.3 (observed compliance over 3 rounds; tobit)
+# source("05_identity_vs_learning.R")
 
 export_all_tables("All_tables.docx")
 writeLines(capture.output(sessionInfo()), file.path(path_out, "sessionInfo.txt"))

@@ -33,12 +33,13 @@ cluster_var     <- "gid.treat"         # matching group
 participant_var <- "participant.code"  # participant
 
 # WILD CLUSTER BOOTSTRAP -- used for every standard error in the package
-#   OLS:           Tables 1, 2, SM.D.4, SM.F.2 (and the optional J1-J3, J5)
-#   SEM:           Tables 3, 4, SM.D.5, SM.E.2, SM.E.4; Figures SM.E.1, SM.E.2
-#                  (estimates in Tables SM.E.3, SM.E.5)
+#   OLS:           Tables 1, 2, SM.D.4
+#   SEM:           Tables 3, 4, SM.D.5, SM.E.3; Figures SM.E.1, SM.E.2
+#                  (estimates in Tables SM.E.2, SM.E.4)
 #   Mixed models:  Table SM.E.1
-#   Tobit (score): Table SM.E.6; Figure SM.E.3 (estimates in Table SM.E.7)
-#   Means:         Table SM.F.1
+#   Tobit (score): Table SM.E.5; Figure SM.E.3 (estimates in Table SM.E.6)
+#   Not in the manuscript (05_identity_vs_learning.R, not run by run_all.R):
+#                  OLS for Table SM.F.2 and the optional J1-J3, J5; means for Table SM.F.1
 # In each replication, every cluster gets one random weight (mean 0, variance 1)
 # that is shared by all its observations: all participants, rounds, areas, stages
 # and equations. Outcomes are rebuilt as fitted value + residual x weight and the
@@ -65,7 +66,7 @@ seed_main <- 478
 # quick_run = TRUE runs everything with few replications to check the pipeline.
 # Its outputs go to the subfolder Outputs/Replication/quick_run, so a test never
 # overwrites the full results.
-quick_run <- TRUE #FALSE
+quick_run <- FALSE
 if (quick_run) { B_boot <- 99; B_sens <- 49 }
 
 # R's default random number generators (R >= 3.6.0), set explicitly so that every
@@ -137,7 +138,8 @@ star_note <- "†p < 0.1, *p < 0.05, **p < 0.01, ***p < 0.001."
 
 # Inference sentence used in every table note (manuscript style). model says how the
 # outcomes are rebuilt in each replication:
-#   "ols", "sem", "lmm" (mixed model), "tobit", "sem+tobit" (Table SM.E.6), "means" (Table SM.F.1)
+#   "ols", "sem", "lmm" (mixed model), "tobit", "sem+tobit" (Table SM.E.5), "means" (Table SM.F.1,
+#   in 05_identity_vs_learning.R, which is not in the manuscript)
 boot_note <- function(G = n_units, B = B_boot, model = "ols") {
   w_txt <- if (boot_cluster == participant_var) "the weight of the participant" else
     paste0("the weight of the participant's ", boot_unit_one)
@@ -259,7 +261,7 @@ export_all_tables <- function(file = "All_tables.docx") {
 
 # Weights: B x G matrix, one row per replication and one column per cluster
 # (clusters_all). The same seed gives the same weights, so analyses run with the same
-# seed (Stage 1 and Stage 2, or Table 3 and Tables SM.E.4 and SM.E.6) share them in every
+# seed (Stage 1 and Stage 2, or Table 3 and Tables SM.E.3 and SM.E.5) share them in every
 # replication.
 wild_weight_matrix <- function(B, seed) {
   vals <- if (wild_weights == "webb") c(-sqrt(1.5), -1, -sqrt(0.5), sqrt(0.5), 1, sqrt(1.5)) else c(-1, 1)
@@ -326,7 +328,8 @@ score_wild_draws <- function(S, V, theta, g, W) {
   out
 }
 
-# Statistics that are functions of sample means (Table SM.F.1). Each variable is rebuilt as
+# Statistics that are functions of sample means (Table SM.F.1 in 05_identity_vs_learning.R,
+# which is not in the manuscript). Each variable is rebuilt as
 # mean + (x - mean) x weight (an intercept-only regression), so its bootstrap mean is
 # mean + sum_i (x_i - mean) w_g(i) / n. stat() takes a named vector of means.
 wild_means <- function(data, vars, stat, B = B_boot, seed = seed_main) {
@@ -535,8 +538,8 @@ wild_data <- function(eq, w) {
 }
 
 # Runs the two-stage SEM for one outcome window. Stage 1 and Stage 2 are re-estimated
-# with the same weights in every replication, so cross-stage differences (Table SM.E.2)
-# can be tested.
+# with the same weights in every replication, so cross-stage differences can be tested
+# (stage-difference table in 03_sem.R, commented out because it is not in the manuscript).
 run_sem_spec <- function(R_start, R_end, B, seed, obs_k = 1) {
   d1 <- prep_T1(df_wide, R_start, R_end, obs_k)
   d2 <- prep_T2(df_wide, R_start, R_end, obs_k)
@@ -616,6 +619,7 @@ run_sensitivity <- function(run_fun, main_res, label = "Sensitivity") {
     message(label, ": ", s$label)
     res <- if (s$start == 8 && s$end == 8) main_res else
       run_fun(s$start, s$end, B_sens, seed_main + 100 + i)
+    message("  replications used: Stage 1 = ", attr(res$pe1, "n_ok"), ", Stage 2 = ", attr(res$pe2, "n_ok"))
     bind_rows(res$pe1 %>% mutate(Stage = stage_labels[1], n_boot_ok = attr(res$pe1, "n_ok")),
               res$pe2 %>% mutate(Stage = stage_labels[2], n_boot_ok = attr(res$pe2, "n_ok"))) %>%
       filter(lhs %in% names(lam_labels)) %>%
@@ -627,8 +631,10 @@ sens_table <- function(sens, labels = lam_labels) {
   sens %>% transmute(Stage, Specification = spec, Parameter = unname(labels[lhs]),
                      Estimate = sprintf("%.3f", est), `Bootstrap SE` = sprintf("%.3f", se),
                      p = ifelse(pvalue < 0.001, "< 0.001", sprintf("%.3f", pvalue)),
-                     `95% CI` = sprintf("[%.3f, %.3f]", ci.lower, ci.upper),
-                     `Replications used` = n_boot_ok)
+                     `95% CI` = sprintf("[%.3f, %.3f]", ci.lower, ci.upper)
+                     # Column not in the manuscript's tables (run_sensitivity() prints the counts):
+                     # , `Replications used` = n_boot_ok
+                     )
 }
 
 # Faded = 95% CI includes zero; dotted lines = mean estimate across specifications;
@@ -657,7 +663,7 @@ plot_lambda_sens <- function(sens, file, labels = lam_labels) {
     guides(colour = guide_legend(nrow = 1, override.aes = list(linewidth = 1.6, size = 5)),
            shape  = guide_legend(nrow = 1)) +
     facet_wrap(~ Stage) +
-    labs(x = "Information weighted expectation parameter\n(95% bootstrap percentile CI)",
+    labs(x = "Information weight\n(95% bootstrap percentile CI)",
          y = "Outcome round or aggregation window") +
     fig_theme()
   ggsave(file.path(path_out, file), p, width = 18, height = 16, dpi = 300)

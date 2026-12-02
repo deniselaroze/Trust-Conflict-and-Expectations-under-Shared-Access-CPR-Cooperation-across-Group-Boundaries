@@ -1,5 +1,11 @@
 # ==============================================================================
 # Replication package -- 05_identity_vs_learning.R
+#
+# NOT IN THE CURRENT MANUSCRIPT: the manuscript has no Supplementary Material F,
+# so run_all.R does not run this script (its source() line is commented out).
+# The code is kept for later use and still runs on its own. If these tables go
+# back into the manuscript, check their numbers (SM.F.1, SM.F.2) first.
+#
 # Supplementary Material F: are prior beliefs about named unions anchored on
 # Stage 1 experience?
 # Separating learning in Stage 1 from identity information in Stage 2.
