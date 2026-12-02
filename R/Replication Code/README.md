@@ -4,8 +4,8 @@ This package reproduces every table and figure in the manuscript and Supplementa
 
 ## How to run
 
-1. Place the nine `.R` files in one folder, e.g. `.../Exptal Sessions/R/replication/`.
-2. Edit the paths in `00_paths.R` (`path_github`, `path_datos`). Outputs go to `path_github/Outputs/Replication/`.
+1. Place the nine `.R` files in one folder, e.g. `R/Replication Code/` in the repository.
+2. Set `path_repo`, the repository folder, in `00_paths.R` (with forward slashes). The raw data are read from, and the analysis files saved to, its `Data` folder (`path_datos`); outputs go to `R/Outputs/Replication/` (`path_github/Outputs/Replication/`). When the scripts are in `R/Replication Code`, the commented alternative `path_repo <- normalizePath("../..", winslash = "/")` finds the repository on any computer.
 3. Check the settings in `00_setup.R` (see below). The defaults reproduce the manuscript.
 4. Set the working directory to the package folder (RStudio: *Session > Set Working Directory > To Source File Location*) and run `run_all.R`.
 

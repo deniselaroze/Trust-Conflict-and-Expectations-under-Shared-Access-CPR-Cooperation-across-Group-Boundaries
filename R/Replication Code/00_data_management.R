@@ -9,7 +9,9 @@
 # are constructed. Everything else in df is the raw export, unchanged.
 # ==============================================================================
 
-if (!exists("path_datos")) source("00_paths.R")
+# Paths are always read again from 00_paths.R, so paths left in memory by an earlier
+# R session (e.g. the previous data folder) are never used
+source("00_paths.R")
 suppressPackageStartupMessages({ library(dplyr); library(tidyr) })
 
 # ------------------------------------------------------------------------------
@@ -18,7 +20,12 @@ suppressPackageStartupMessages({ library(dplyr); library(tidyr) })
 file_list <- list.files(path = path_datos, pattern = "^all_apps_wide.*\\.csv$", full.names = TRUE)
 if (length(file_list) == 0) stop("No all_apps_wide*.csv files found in ", path_datos)
 df <- do.call(rbind, lapply(file_list, read.csv))
-message("Raw data: ", length(file_list), " session files, ", nrow(df), " participants")
+message("Raw data: ", length(file_list), " session files, ", nrow(df), " participants, read from ",
+        path_datos)
+if (anyDuplicated(df$participant.code) > 0) {
+  warning(sum(duplicated(df$participant.code)), " participants appear more than once. Check that ",
+          "each session's all_apps_wide*.csv is in ", path_datos, " only once.")
+}
 
 # ------------------------------------------------------------------------------
 # 2. Matching group in the Shared Area (bootstrap unit): zone x session
@@ -76,7 +83,7 @@ dfs_long <- df %>%
 # ------------------------------------------------------------------------------
 save(df, file = file_wide)
 save(dfs_long, file = file_long)
-message("Saved: ", basename(file_wide), " (", nrow(df), " rows) and ",
+message("Saved in ", path_datos, ": ", basename(file_wide), " (", nrow(df), " rows) and ",
         basename(file_long), " (", nrow(dfs_long), " rows)")
 
 # ------------------------------------------------------------------------------
@@ -119,4 +126,13 @@ if (file.exists(old_wide) && file.exists(old_long)) {
                     if (nrow(m) != nrow(dfs_long)) "long-data rows", bad_l), collapse = ", "))
   }
   rm(old, ow, ol, nw, m)
+} else {
+  message("Earlier data files (Datos_islitas_recode.Rdata, Datos_islitas_long.Rdata) not found in ",
+          path_datos, ": comparison skipped.")
 }
+
+# ------------------------------------------------------------------------------
+# 7. If 00_setup.R already loaded analysis data in this R session, the analysis
+#    scripts will source it again and load the files just saved
+# ------------------------------------------------------------------------------
+if (exists("setup_done", envir = globalenv())) rm("setup_done", envir = globalenv())

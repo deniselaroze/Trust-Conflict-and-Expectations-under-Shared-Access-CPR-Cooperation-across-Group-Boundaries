@@ -65,7 +65,7 @@ seed_main <- 478
 # quick_run = TRUE runs everything with few replications to check the pipeline.
 # Its outputs go to the subfolder Outputs/Replication/quick_run, so a test never
 # overwrites the full results.
-quick_run <- FALSE
+quick_run <- TRUE #FALSE
 if (quick_run) { B_boot <- 99; B_sens <- 49 }
 
 # R's default random number generators (R >= 3.6.0), set explicitly so that every
